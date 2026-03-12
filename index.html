@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mehul · Jira Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080a0e;--bg2:#0d1017;--sf:#111318;--sf2:#171b22;--sf3:#1e232d;--bd:#252b38;--bd2:#2f3848;--tx:#dde3ef;--tx2:#7d8ea8;--tx3:#3d4a5e;--ac:#38bdf8;--ac-bg:rgba(56,189,248,.08);--ac-b:rgba(56,189,248,.2);--me:#c084fc;--me-bg:rgba(192,132,252,.08);--me-b:rgba(192,132,252,.2);--ra:#fb923c;--ra-bg:rgba(251,146,60,.08);--ra-b:rgba(251,146,60,.2);--hi:#f87171;--hi-bg:rgba(248,113,113,.1);--md:#fbbf24;--md-bg:rgba(251,191,36,.1);--lo:#34d399;--lo-bg:rgba(52,211,153,.1);--ok:#34d399;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--tx);font-family:'Syne',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(56,189,248,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+.app{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:32px 20px 80px;}
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;gap:14px;flex-wrap:wrap;}
+.brand{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--ac);text-transform:uppercase;margin-bottom:3px;}
+.ptitle{font-size:24px;font-weight:700;letter-spacing:-.5px;}
+.uinfo{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx2);margin-top:3px;}
+.hdr-r{display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+.legend{display:flex;gap:5px;margin-bottom:16px;flex-wrap:wrap;align-items:center;}
+.leg-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx3);letter-spacing:2px;text-transform:uppercase;margin-right:2px;}
+.leg{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;border:1px solid;white-space:nowrap;}
+.ldot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.leg.la{color:var(--ac);background:var(--ac-bg);border-color:var(--ac-b);}.leg.la .ldot{background:var(--ac);}
+.leg.lm{color:var(--me);background:var(--me-bg);border-color:var(--me-b);}.leg.lm .ldot{background:var(--me);}
+.leg.lr{color:var(--ra);background:var(--ra-bg);border-color:var(--ra-b);}.leg.lr .ldot{background:var(--ra);}
+.leg.lok{color:var(--ok);background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.2);}.leg.lok .ldot{background:var(--ok);}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:7px;margin-bottom:16px;}
+.stat{background:var(--sf);border:1px solid var(--bd);border-radius:9px;padding:12px 10px;}
+.sn{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;line-height:1;margin-bottom:3px;}
+.sl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--tx3);}
+.ctrl{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;}
+.sw{flex:1;min-width:150px;position:relative;}
+.sw::before{content:'⌕';position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--tx3);font-size:14px;pointer-events:none;}
+input.srch{width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:7px;padding:8px 10px 8px 30px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx);outline:none;transition:border-color .15s;}
+input.srch::placeholder{color:var(--tx3);}
+input.srch:focus{border-color:var(--ac);}
+select.fil{background:var(--sf);border:1px solid var(--bd);border-radius:7px;padding:8px 24px 8px 10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx2);outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%233d4a5e' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-color:var(--sf);}
+option{background:var(--sf2);}
+.tabs{display:flex;gap:2px;background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:3px;margin-bottom:14px;width:fit-content;flex-wrap:wrap;}
+.tab{padding:5px 12px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border:none;background:none;color:var(--tx3);transition:all .15s;display:flex;align-items:center;gap:5px;}
+.tab .n{background:var(--sf3);color:var(--tx2);border-radius:20px;padding:1px 6px;font-size:9px;}
+.tab.on{background:var(--sf3);color:var(--tx);}
+.tab.on.ta .n{background:var(--ac-bg);color:var(--ac);}
+.tab.on.tm .n{background:var(--me-bg);color:var(--me);}
+.tab.on.tr .n{background:var(--ra-bg);color:var(--ra);}
+.tab.on.td .n{background:rgba(52,211,153,.1);color:var(--ok);}
+.tlist{display:flex;flex-direction:column;gap:5px;}
+.tkt{background:var(--sf);border:1px solid var(--bd);border-radius:9px;overflow:hidden;transition:border-color .15s;animation:tIn .16s ease-out both;position:relative;}
+@keyframes tIn{from{opacity:0;transform:translateY(-3px);}to{opacity:1;transform:translateY(0);}}
+.tkt:hover{border-color:var(--bd2);}
+.tkt.done{opacity:.4;}
+.strip{position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:9px 0 0 9px;}
+.tkt.ta .strip{background:var(--ac);}
+.tkt.tm .strip{background:var(--me);}
+.tkt.tr .strip{background:var(--ra);}
+.tb{padding:11px 12px 11px 17px;}
+.ttop{display:flex;align-items:flex-start;gap:10px;}
+.chk{width:16px;height:16px;border:2px solid var(--bd2);border-radius:4px;flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;user-select:none;}
+.chk:hover{border-color:var(--ok);}
+.chk.on{background:var(--ok);border-color:var(--ok);}
+.chk.on::after{content:'✓';color:#080a0e;font-size:10px;font-weight:700;}
+.tcont{flex:1;min-width:0;}
+.tr1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;}
+.tpill{display:inline-flex;align-items:center;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:20px;border:1px solid;flex-shrink:0;text-transform:uppercase;}
+.tpill.ta{color:var(--ac);background:var(--ac-bg);border-color:var(--ac-b);}
+.tpill.tm{color:var(--me);background:var(--me-bg);border-color:var(--me-b);}
+.tpill.tr{color:var(--ra);background:var(--ra-bg);border-color:var(--ra-b);}
+.jlnk{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--tx2);background:var(--sf2);padding:2px 7px;border-radius:4px;text-decoration:none;border:1px solid var(--bd);transition:all .15s;flex-shrink:0;}
+.jlnk:hover{color:var(--tx);border-color:var(--bd2);}
+.ttl{font-size:12px;font-weight:600;color:var(--tx);line-height:1.4;flex:1;}
+.done .ttl{text-decoration:line-through;color:var(--tx3);}
+.tact{display:flex;gap:1px;flex-shrink:0;}
+.tr2{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:2px;margin-left:26px;}
+.pill{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px;text-transform:uppercase;}
+.ph{color:var(--hi);background:var(--hi-bg);}
+.pm{color:var(--md);background:var(--md-bg);}
+.pl{color:var(--lo);background:var(--lo-bg);}
+.ps{color:var(--tx2);background:var(--sf3);}
+.pp{color:var(--tx2);background:var(--sf3);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tdt{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx3);margin-left:auto;}
+.rmkbar{border-top:1px solid var(--bd);padding:6px 12px 6px 17px;}
+.rmktog{background:none;border:none;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx3);cursor:pointer;display:flex;align-items:center;gap:5px;padding:0;transition:color .15s;}
+.rmktog:hover{color:var(--tx2);}
+.rmkexp{padding:7px 0 3px;display:flex;flex-direction:column;gap:5px;}
+.rmkrow{display:flex;gap:8px;background:var(--sf2);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;}
+.rmktxt{flex:1;font-size:11px;color:var(--tx2);line-height:1.5;}
+.rmkts{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx3);white-space:nowrap;flex-shrink:0;padding-top:1px;}
+.rmkadd{display:flex;gap:5px;margin-top:2px;}
+.rmkin{flex:1;background:var(--sf2);border:1px solid var(--bd);border-radius:6px;padding:5px 8px;font-family:'Syne',sans-serif;font-size:11px;color:var(--tx);outline:none;resize:none;height:28px;transition:border-color .15s,height .2s;}
+.rmkin::placeholder{color:var(--tx3);}
+.rmkin:focus{border-color:var(--ac);height:52px;}
+.btn{padding:7px 13px;border-radius:7px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;}
+.bp{background:var(--ac);color:#080a0e;}
+.bp:hover{background:#7dd3fc;}
+.bp:disabled{opacity:.4;cursor:not-allowed;}
+.bo{background:transparent;color:var(--tx2);border-color:var(--bd2);}
+.bo:hover{color:var(--tx);border-color:var(--tx3);}
+.bg{background:transparent;color:var(--tx3);border-color:transparent;padding:7px;}
+.bg:hover{color:var(--tx2);background:var(--sf2);}
+.bdel{background:transparent;color:var(--hi);border-color:transparent;padding:6px 7px;}
+.bdel:hover{background:var(--hi-bg);}
+.bsm{padding:3px 8px;font-size:9px;}
+.bsync{color:var(--ok);border-color:rgba(52,211,153,.25);background:transparent;}
+.bsync:hover{background:var(--lo-bg);}
+.bsync:disabled{opacity:.4;cursor:wait;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spin{display:inline-block;animation:spin .7s linear infinite;}
+.sbar{display:flex;align-items:center;gap:7px;margin-bottom:14px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx3);flex-wrap:wrap;}
+.sdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.sdot.ok{background:var(--ok);box-shadow:0 0 5px var(--ok);}
+.sdot.err{background:var(--hi);}
+.sdot.busy{background:var(--ac);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.errbanner{background:var(--hi-bg);border:1px solid rgba(248,113,113,.3);border-radius:7px;padding:8px 12px;font-size:11px;color:var(--hi);margin-bottom:12px;font-family:'JetBrains Mono',monospace;}
+.empty{text-align:center;padding:48px;color:var(--tx3);}
+.empty-i{font-size:28px;margin-bottom:10px;opacity:.3;}
+.empty p{font-family:'JetBrains Mono',monospace;font-size:11px;}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx3);}
+.report{background:var(--sf);border:1px solid var(--bd);border-radius:11px;padding:18px;margin-top:22px;}
+.rh{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx2);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.rh::after{content:'';flex:1;height:1px;background:var(--bd);}
+.rb{background:var(--bg2);border:1px solid var(--bd);border-radius:7px;padding:13px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx2);line-height:1.9;white-space:pre-wrap;max-height:280px;overflow-y:auto;}
+.rf{display:flex;gap:7px;justify-content:flex-end;margin-top:8px;}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;animation:fi .15s;}
+@keyframes fi{from{opacity:0;}to{opacity:1;}}
+.modal{background:var(--sf);border:1px solid var(--bd2);border-radius:13px;padding:24px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;}
+.mt{font-size:15px;font-weight:700;margin-bottom:18px;}
+.fr{display:flex;gap:8px;margin-bottom:11px;}
+.fg{display:flex;flex-direction:column;gap:4px;flex:1;}
+.fg label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--tx3);}
+.fg input,.fg select,.fg textarea{background:var(--sf2);border:1px solid var(--bd);border-radius:7px;padding:7px 9px;font-family:'Syne',sans-serif;font-size:12px;color:var(--tx);outline:none;width:100%;transition:border-color .15s;}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--tx3);}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--ac);}
+.fg select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%233d4a5e' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-color:var(--sf2);padding-right:24px;}
+.fg textarea{resize:vertical;min-height:64px;}
+.mf{display:flex;gap:7px;justify-content:flex-end;margin-top:18px;}
+.toast{position:fixed;bottom:16px;right:16px;background:var(--sf2);border:1px solid var(--bd2);border-radius:8px;padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx);z-index:300;display:flex;align-items:center;gap:6px;animation:ti .2s ease;}
+@keyframes ti{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.tdot{width:5px;height:5px;border-radius:50%;background:var(--ok);flex-shrink:0;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px;}
+@media(max-width:600px){.ptitle{font-size:20px;}.fr{flex-direction:column;}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="hdr">
+  <div>
+    <div class="brand">⬡ Personal Tracker</div>
+    <div class="ptitle">My Jira Inbox</div>
+    <div class="uinfo">Mehul Saxena · transbnk.atlassian.net</div>
+  </div>
+  <div class="hdr-r">
+    <button class="btn bsync" id="syncBtn" onclick="doSync()"><span id="sico">↻</span> Sync Jira</button>
+    <button class="btn bo" onclick="genReport()">↗ Weekly Report</button>
+    <button class="btn bp" onclick="openAdd()">+ Add</button>
+  </div>
+</div>
+
+<div class="sbar"><div class="sdot busy" id="sdot"></div><span id="sbartxt">Connecting to Jira…</span></div>
+<div class="errbanner" id="errb" style="display:none"></div>
+
+<div class="legend">
+  <span class="leg-lbl">Key:</span>
+  <div class="leg la"><div class="ldot"></div>👤 Assigned to me</div>
+  <div class="leg lm"><div class="ldot"></div>💬 Mentioned in comment</div>
+  <div class="leg lr"><div class="ldot"></div>📌 Raised by me</div>
+  <div class="leg lok"><div class="ldot"></div>✓ Actioned</div>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<div class="ctrl">
+  <div class="sw"><input class="srch" type="text" id="q" placeholder="Search tickets, remarks…" oninput="render()"></div>
+  <select class="fil" id="tf" onchange="render()">
+    <option value="">All Types</option>
+    <option value="assigned">👤 Assigned</option>
+    <option value="mentioned">💬 Mentioned</option>
+    <option value="raised">📌 Raised</option>
+  </select>
+  <select class="fil" id="pjf" onchange="render()"><option value="">All Projects</option></select>
+  <select class="fil" id="prf" onchange="render()">
+    <option value="">All Priorities</option>
+    <option value="high">🔴 High</option>
+    <option value="medium">🟡 Medium</option>
+    <option value="low">🟢 Low</option>
+  </select>
+  <select class="fil" id="sf" onchange="render()">
+    <option value="updated">Recently updated</option>
+    <option value="priority">By priority</option>
+    <option value="project">By project</option>
+    <option value="newest">Newest first</option>
+  </select>
+</div>
+
+<div class="tabs">
+  <button class="tab on tall" onclick="setTab('all',this)">All <span class="n" id="na">0</span></button>
+  <button class="tab ta" onclick="setTab('assigned',this)">👤 Assigned <span class="n" id="nas">0</span></button>
+  <button class="tab tm" onclick="setTab('mentioned',this)">💬 Mentioned <span class="n" id="nm">0</span></button>
+  <button class="tab tr" onclick="setTab('raised',this)">📌 Raised <span class="n" id="nr">0</span></button>
+  <button class="tab td" onclick="setTab('done',this)">✓ Actioned <span class="n" id="nd">0</span></button>
+</div>
+
+<div class="tlist" id="tlist"><div class="empty"><div class="empty-i">↻</div><p>Loading tickets…</p></div></div>
+<div class="pager" id="pager"></div>
+
+<div class="report" id="report" style="display:none">
+  <div class="rh">Weekly Status Report</div>
+  <div class="rb" id="rb"></div>
+  <div class="rf">
+    <button class="btn bo bsm" onclick="navigator.clipboard.writeText(document.getElementById('rb').textContent).then(()=>toast('Copied!'))">Copy</button>
+    <button class="btn bg bsm" onclick="document.getElementById('report').style.display='none'">Close</button>
+  </div>
+</div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="ov" id="modal" style="display:none" onclick="if(event.target===this)closeM()">
+  <div class="modal">
+    <div class="mt">⬡ <span id="mtxt">Add Ticket</span></div>
+    <div class="fr">
+      <div class="fg" style="flex:0 0 120px"><label>Jira ID</label><input type="text" id="fid" placeholder="PROJ-123"></div>
+      <div class="fg"><label>Summary</label><input type="text" id="ftit" placeholder="Ticket title"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Type</label>
+        <select id="ftype"><option value="assigned">👤 Assigned to me</option><option value="mentioned">💬 Mentioned</option><option value="raised">📌 Raised by me</option></select>
+      </div>
+      <div class="fg"><label>Priority</label>
+        <select id="fprio"><option value="high">🔴 High</option><option value="medium">🟡 Medium</option><option value="low">🟢 Low</option></select>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Status</label><input type="text" id="fstat" placeholder="In Progress…"></div>
+      <div class="fg"><label>Project</label><input type="text" id="fproj" placeholder="Project name"></div>
+    </div>
+    <div class="fg"><label>Remark / Context</label><textarea id="frmk" placeholder="Context, next steps…"></textarea></div>
+    <div class="mf">
+      <button class="btn bo" onclick="closeM()">Cancel</button>
+      <button class="btn bp" onclick="saveT()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ───────────────────────────────────────────
+const PROXY = '/.netlify/functions/jira';
+const ACCOUNT_ID = '712020:f4742ecf-2095-48e2-8fe8-18f2c21d3bd8';
+const JIRA_BASE  = 'https://transbnk.atlassian.net';
+const SK = 'jira_tk_v5';
+const PMAP = {Highest:'high',High:'high',Medium:'medium',Low:'low',Lowest:'low'};
+
+// ── STATE ─────────────────────────────────────────────
+let tickets = [], tab = 'all', editId = null, page = 1;
+const PER = 20;
+
+// ── STORAGE ───────────────────────────────────────────
+const loadLocal  = () => { try { return JSON.parse(localStorage.getItem(SK)) || []; } catch { return []; } };
+const saveLocal  = () => localStorage.setItem(SK, JSON.stringify(tickets));
+
+// ── PROXY ─────────────────────────────────────────────
+async function jiraCall(path, method='GET', payload=null) {
+  const res = await fetch(PROXY, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path, method, ...(payload ? { payload } : {}) })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+async function jiraPages(jql, fields) {
+  const issues = [];
+  let start = 0;
+  while (true) {
+    const p = new URLSearchParams({ jql, fields: fields.join(','), startAt: start, maxResults: 50 });
+    const d = await jiraCall(`/rest/api/3/search?${p}`);
+    issues.push(...(d.issues || []));
+    if (issues.length >= (d.total || 0) || (d.issues||[]).length < 50 || issues.length >= 300) break;
+    start += 50;
+  }
+  return issues;
+}
+
+// ── SYNC ─────────────────────────────────────────────
+async function syncAll() {
+  const fields = ['summary','status','priority','project','created','updated'];
+
+  const [assigned, raised, mentioned] = await Promise.all([
+    jiraPages(`assignee = "${ACCOUNT_ID}" AND statusCategory != Done ORDER BY updated DESC`, fields),
+    jiraPages(`reporter = "${ACCOUNT_ID}" AND assignee != "${ACCOUNT_ID}" AND statusCategory != Done ORDER BY updated DESC`, fields),
+    jiraPages(`comment ~ "${ACCOUNT_ID}" AND assignee != "${ACCOUNT_ID}" AND reporter != "${ACCOUNT_ID}" AND statusCategory != Done ORDER BY updated DESC`, fields)
+      .catch(() => [])
+  ]);
+
+  // Preserve user data (done, remarks)
+  const stored = {};
+  loadLocal().forEach(t => { stored[t.id] = t; });
+
+  const seen = new Set();
+  const merged = [];
+
+  function add(issue, type) {
+    const tid = 'j_' + issue.id;
+    if (seen.has(tid)) return;
+    seen.add(tid);
+    const f = issue.fields;
+    const fresh = {
+      id: tid, jiraId: issue.key, title: f.summary || '',
+      type, priority: PMAP[f.priority?.name] || 'medium',
+      status: f.status?.name || '', project: f.project?.name || '',
+      jiraUrl: `${JIRA_BASE}/browse/${issue.key}`,
+      done: false, createdAt: +new Date(f.created), updatedAt: +new Date(f.updated || f.created), remarks: []
+    };
+    if (stored[tid]) {
+      merged.push({ ...fresh, done: stored[tid].done || false, remarks: stored[tid].remarks || [] });
+    } else {
+      merged.push(fresh);
+    }
+  }
+
+  assigned.forEach(i  => add(i, 'assigned'));
+  raised.forEach(i    => add(i, 'raised'));
+  mentioned.forEach(i => add(i, 'mentioned'));
+
+  // Keep manual tickets
+  loadLocal().filter(t => t.id.startsWith('m_')).forEach(t => {
+    if (!seen.has(t.id)) { seen.add(t.id); merged.push(t); }
+  });
+
+  merged.sort((a,b) => (b.updatedAt||b.createdAt) - (a.updatedAt||a.createdAt));
+  tickets = merged;
+  saveLocal();
+  return { assigned: assigned.length, raised: raised.length, mentioned: mentioned.length };
+}
+
+// ── SYNC BUTTON ───────────────────────────────────────
+async function doSync() {
+  const btn = document.getElementById('syncBtn');
+  const ico = document.getElementById('sico');
+  btn.disabled = true;
+  ico.innerHTML = '<span class="spin">↻</span>';
+  setSbar('busy', 'Syncing from Jira…');
+  hideErr();
+  try {
+    const c = await syncAll();
+    setSbar('ok', `Synced ${new Date().toLocaleTimeString('en-IN')} · ${c.assigned} assigned · ${c.mentioned} mentioned · ${c.raised} raised`);
+    fillProjects(); render();
+    toast(`✓ ${tickets.length} tickets synced`);
+  } catch(e) {
+    setSbar('err', 'Sync failed');
+    showErr(e.message);
+  } finally {
+    btn.disabled = false;
+    ico.textContent = '↻';
+  }
+}
+
+// ── UI HELPERS ────────────────────────────────────────
+function setSbar(state, txt) {
+  const d = document.getElementById('sdot');
+  d.className = 'sdot ' + state;
+  document.getElementById('sbartxt').textContent = txt;
+}
+function showErr(m) { const e = document.getElementById('errb'); e.textContent = '⚠ ' + m; e.style.display = 'block'; }
+function hideErr()  { document.getElementById('errb').style.display = 'none'; }
+
+// ── FILTER / SORT ─────────────────────────────────────
+function getFiltered() {
+  const q  = document.getElementById('q').value.toLowerCase();
+  const tf = document.getElementById('tf').value;
+  const pj = document.getElementById('pjf').value;
+  const pr = document.getElementById('prf').value;
+  const s  = document.getElementById('sf').value;
+  const PO = {high:0,medium:1,low:2};
+  let list = [...tickets];
+  if (tab==='done')       list = list.filter(t => t.done);
+  else if (tab!=='all')   list = list.filter(t => !t.done && t.type===tab);
+  else                    list = list.filter(t => !t.done);
+  if (q)  list = list.filter(t => t.jiraId.toLowerCase().includes(q)||t.title.toLowerCase().includes(q)||(t.project||'').toLowerCase().includes(q)||t.remarks.some(r=>r.text.toLowerCase().includes(q)));
+  if (tf) list = list.filter(t => t.type===tf);
+  if (pj) list = list.filter(t => t.project===pj);
+  if (pr) list = list.filter(t => t.priority===pr);
+  if (s==='priority') list.sort((a,b)=>PO[a.priority]-PO[b.priority]);
+  else if (s==='project') list.sort((a,b)=>(a.project||'').localeCompare(b.project||''));
+  else if (s==='newest')  list.sort((a,b)=>b.createdAt-a.createdAt);
+  else list.sort((a,b)=>(b.updatedAt||b.createdAt)-(a.updatedAt||a.createdAt));
+  return list;
+}
+
+// ── RENDER ────────────────────────────────────────────
+function render() {
+  const open = tickets.filter(t => !t.done);
+  document.getElementById('na').textContent  = open.length;
+  document.getElementById('nas').textContent = open.filter(t=>t.type==='assigned').length;
+  document.getElementById('nm').textContent  = open.filter(t=>t.type==='mentioned').length;
+  document.getElementById('nr').textContent  = open.filter(t=>t.type==='raised').length;
+  document.getElementById('nd').textContent  = tickets.filter(t=>t.done).length;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="sn" style="color:var(--tx)">${tickets.length}</div><div class="sl">Total</div></div>
+    <div class="stat"><div class="sn" style="color:var(--ac)">${open.filter(t=>t.type==='assigned').length}</div><div class="sl">Assigned</div></div>
+    <div class="stat"><div class="sn" style="color:var(--me)">${open.filter(t=>t.type==='mentioned').length}</div><div class="sl">Mentioned</div></div>
+    <div class="stat"><div class="sn" style="color:var(--ra)">${open.filter(t=>t.type==='raised').length}</div><div class="sl">Raised</div></div>
+    <div class="stat"><div class="sn" style="color:var(--hi)">${open.filter(t=>t.priority==='high').length}</div><div class="sl">High Prio</div></div>
+    <div class="stat"><div class="sn" style="color:var(--ok)">${tickets.filter(t=>t.done).length}</div><div class="sl">Actioned</div></div>`;
+  const list = getFiltered();
+  const pages = Math.ceil(list.length/PER);
+  if (page > pages) page = Math.max(1,pages);
+  const vis = list.slice((page-1)*PER, page*PER);
+  const el = document.getElementById('tlist');
+  if (!vis.length) { el.innerHTML='<div class="empty"><div class="empty-i">◇</div><p>No tickets here.</p></div>'; document.getElementById('pager').innerHTML=''; return; }
+  el.innerHTML = vis.map((t,i) => card(t,i)).join('');
+  const pg = document.getElementById('pager');
+  if (pages<=1) { pg.innerHTML=''; return; }
+  pg.innerHTML = `<button class="btn bo bsm" onclick="goP(${page-1})" ${page===1?'disabled':''}>←</button><span>Page ${page}/${pages}</span><button class="btn bo bsm" onclick="goP(${page+1})" ${page===pages?'disabled':''}>→</button>`;
+}
+
+const x = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const TM = { assigned:{l:'👤 ASSIGNED TO ME',c:'ta'}, mentioned:{l:'💬 MENTIONED IN COMMENT',c:'tm'}, raised:{l:'📌 RAISED BY ME',c:'tr'} };
+const PM = { high:{l:'↑ HIGH',c:'ph'}, medium:{l:'→ MED',c:'pm'}, low:{l:'↓ LOW',c:'pl'} };
+
+function card(t,i){
+  const tm = TM[t.type]||TM.raised;
+  const pm = PM[t.priority]||PM.medium;
+  const dt = new Date(t.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  const ps = (t.project||'').replace('Transbnk_ ','').replace('Transbnk ','').replace(' Solutions','').replace(' Private Ltd','').substring(0,20);
+  const rmks = t.remarks.map(r=>`<div class="rmkrow"><div class="rmktxt">${x(r.text)}</div><div class="rmkts">${new Date(r.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div>`).join('');
+  return `<div class="tkt ${tm.c}${t.done?' done':''}" id="T${t.id}" style="animation-delay:${i*.02}s">
+  <div class="strip"></div>
+  <div class="tb"><div class="ttop">
+    <div class="chk${t.done?' on':''}" onclick="toggleDone('${t.id}')"></div>
+    <div class="tcont">
+      <div class="tr1">
+        <span class="tpill ${tm.c}">${tm.l}</span>
+        <a class="jlnk" href="${t.jiraUrl}" target="_blank">${x(t.jiraId)}</a>
+        <div class="ttl">${x(t.title)}</div>
+      </div>
+      <div class="tr2">
+        <span class="pill ${pm.c}">${pm.l}</span>
+        ${t.status?`<span class="pill ps">${x(t.status)}</span>`:''}
+        ${ps?`<span class="pill pp">${x(ps)}</span>`:''}
+        <span class="tdt">${dt}</span>
+      </div>
+    </div>
+    <div class="tact">
+      <button class="btn bg" onclick="openEdit('${t.id}')">✎</button>
+      <button class="btn bdel" onclick="delT('${t.id}')">✕</button>
+    </div>
+  </div></div>
+  <div class="rmkbar">
+    <button class="rmktog" onclick="togRmk('${t.id}')"><span id="ra_${t.id}">▶</span> <span id="rl_${t.id}">${t.remarks.length} remark${t.remarks.length!==1?'s':''}</span></button>
+    <div id="re_${t.id}" class="rmkexp" style="display:none">
+      <div id="rlist_${t.id}">${rmks}</div>
+      <div class="rmkadd">
+        <textarea class="rmkin" id="ri_${t.id}" placeholder="Add remark… (Enter to save)" onkeydown="rkKey(event,'${t.id}')"></textarea>
+        <button class="btn bp bsm" style="align-self:flex-end" onclick="addRmk('${t.id}')">Add</button>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+// ── ACTIONS ───────────────────────────────────────────
+function toggleDone(id){const t=tickets.find(x=>x.id===id);if(!t)return;t.done=!t.done;saveLocal();render();toast(t.done?'✓ Actioned':'○ Reopened');}
+function togRmk(id){const e=document.getElementById('re_'+id);const a=document.getElementById('ra_'+id);const o=e.style.display!=='none'&&e.style.display;e.style.display=o?'none':'flex';e.style.flexDirection='column';e.style.gap='5px';a.textContent=o?'▶':'▼';}
+function addRmk(id){const inp=document.getElementById('ri_'+id);const txt=inp.value.trim();if(!txt)return;const t=tickets.find(x=>x.id===id);if(!t)return;t.remarks.push({text:txt,ts:Date.now()});saveLocal();inp.value='';const rl=document.getElementById('rlist_'+id);const r=t.remarks[t.remarks.length-1];const d=document.createElement('div');d.className='rmkrow';d.innerHTML='<div class="rmktxt">'+x(r.text)+'</div><div class="rmkts">'+new Date(r.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</div>';rl.appendChild(d);document.getElementById('rl_'+id).textContent=t.remarks.length+' remarks';toast('Saved');}
+function rkKey(e,id){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();addRmk(id);}}
+function delT(id){if(!confirm('Remove?'))return;tickets=tickets.filter(x=>x.id!==id);saveLocal();render();toast('Removed');}
+function goP(p){page=p;render();scrollTo(0,0);}
+function setTab(t,el){tab=t;page=1;document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));el.classList.add('on');render();}
+function fillProjects(){const projs=[...new Set(tickets.map(t=>t.project).filter(Boolean))].sort();const sel=document.getElementById('pjf');const cur=sel.value;sel.innerHTML='<option value="">All Projects</option>';projs.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p.replace('Transbnk_ ','').replace('Transbnk ','').replace(' Solutions','').replace(' Private Ltd','').substring(0,26);if(p===cur)o.selected=true;sel.appendChild(o);});}
+
+// ── MODAL ─────────────────────────────────────────────
+function openAdd(){editId=null;document.getElementById('mtxt').textContent='Add Ticket';['fid','ftit','fstat','fproj','frmk'].forEach(i=>document.getElementById(i).value='');document.getElementById('ftype').value='assigned';document.getElementById('fprio').value='medium';document.getElementById('modal').style.display='flex';}
+function openEdit(id){const t=tickets.find(x=>x.id===id);if(!t)return;editId=id;document.getElementById('mtxt').textContent='Edit';document.getElementById('fid').value=t.jiraId;document.getElementById('ftit').value=t.title;document.getElementById('ftype').value=t.type;document.getElementById('fprio').value=t.priority;document.getElementById('fstat').value=t.status||'';document.getElementById('fproj').value=t.project||'';document.getElementById('frmk').value='';document.getElementById('modal').style.display='flex';}
+function closeM(){document.getElementById('modal').style.display='none';}
+function saveT(){const jiraId=document.getElementById('fid').value.trim();const title=document.getElementById('ftit').value.trim();if(!jiraId||!title){alert('Jira ID and Title required.');return;}const rmk=document.getElementById('frmk').value.trim();if(editId){const t=tickets.find(x=>x.id===editId);Object.assign(t,{jiraId,title,type:document.getElementById('ftype').value,priority:document.getElementById('fprio').value,status:document.getElementById('fstat').value.trim(),project:document.getElementById('fproj').value.trim(),jiraUrl:`${JIRA_BASE}/browse/${jiraId}`});if(rmk)t.remarks.push({text:rmk,ts:Date.now()});toast('Updated');}else{tickets.unshift({id:'m_'+Date.now(),jiraId,title,type:document.getElementById('ftype').value,priority:document.getElementById('fprio').value,status:document.getElementById('fstat').value.trim(),project:document.getElementById('fproj').value.trim(),done:false,createdAt:Date.now(),updatedAt:Date.now(),jiraUrl:`${JIRA_BASE}/browse/${jiraId}`,remarks:rmk?[{text:rmk,ts:Date.now()}]:[]});toast('Added');}saveLocal();closeM();fillProjects();render();}
+
+// ── WEEKLY REPORT ─────────────────────────────────────
+function genReport(){const done=tickets.filter(t=>t.done);const open=tickets.filter(t=>!t.done);const asgn=open.filter(t=>t.type==='assigned');const ment=open.filter(t=>t.type==='mentioned');const rais=open.filter(t=>t.type==='raised');const rHi=rais.filter(t=>t.priority==='high');const dt=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});let o='WEEKLY JIRA STATUS UPDATE\nMehul Saxena · '+dt+'\n'+'═'.repeat(54)+'\n\n';o+='✅ ACTIONED / DONE ('+done.length+')\n'+'─'.repeat(36)+'\n';if(!done.length)o+='  (none yet)\n';else done.forEach(t=>{o+='  • ['+t.jiraId+'] '+t.title+'\n';if(t.remarks.length)o+='    ↳ '+t.remarks[t.remarks.length-1].text+'\n';});o+='\n👤 ASSIGNED TO ME ('+asgn.length+')\n'+'─'.repeat(36)+'\n';asgn.forEach(t=>{o+='  • ['+t.jiraId+'] '+t.title+(t.status?' ['+t.status+']':'')+'\n';if(t.remarks.length)o+='    ↳ '+t.remarks[t.remarks.length-1].text+'\n';});if(!asgn.length)o+='  (none)\n';o+='\n💬 MENTIONED IN COMMENTS ('+ment.length+')\n'+'─'.repeat(36)+'\n';ment.forEach(t=>{o+='  • ['+t.jiraId+'] '+t.title+(t.status?' ['+t.status+']':'')+'\n';if(t.remarks.length)o+='    ↳ '+t.remarks[t.remarks.length-1].text+'\n';});if(!ment.length)o+='  (none)\n';o+='\n📌 RAISED BY ME ('+rais.length+')\n'+'─'.repeat(36)+'\n';if(rHi.length){o+='  🔴 HIGH:\n';rHi.forEach(t=>{o+='    • ['+t.jiraId+'] '+t.title+' ['+(t.status||'—')+']\n';});}rais.filter(t=>t.priority!=='high').forEach(t=>{o+='  • ['+t.jiraId+'] '+t.title+'\n';});if(!rais.length)o+='  (none)\n';o+='\n'+'═'.repeat(54)+'\nTotal: '+tickets.length+' · '+done.length+' actioned · '+open.length+' open · '+open.filter(t=>t.priority==='high').length+' high priority';document.getElementById('rb').textContent=o;document.getElementById('report').style.display='block';document.getElementById('report').scrollIntoView({behavior:'smooth',block:'start'});}
+
+// ── TOAST ─────────────────────────────────────────────
+let _tt;
+function toast(msg){let e=document.querySelector('.toast');if(e)e.remove();e=document.createElement('div');e.className='toast';e.innerHTML='<div class="tdot"></div>'+msg;document.body.appendChild(e);clearTimeout(_tt);_tt=setTimeout(()=>e.remove(),2500);}
+
+// ── KEYBOARD ──────────────────────────────────────────
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='n'){e.preventDefault();openAdd();}if(e.key==='Escape')closeM();});
+
+// ── INIT: show cached data instantly, then sync live ──
+(function(){
+  const cached = loadLocal();
+  if (cached.length) {
+    tickets = cached;
+    fillProjects();
+    render();
+    setSbar('ok', `Showing ${tickets.length} cached tickets — syncing live data…`);
+  }
+  doSync();
+})();
+</script>
+</body>
+</html>
